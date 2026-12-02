@@ -38,6 +38,29 @@ public class LoanService {
 
     @Transactional
     public Loan save(Loan loan) {
+        if (loan.getLoanId() != null) {
+            if (loanRepository.getLoan(loan.getLoanId()).isPresent()) {
+                throw new IllegalArgumentException("Ya existe un préstamo con el ID: " + loan.getLoanId() + ". Usa PUT para actualizarlo.");
+            }
+            loan.setLoanId(null);
+        }
+        prepareAndValidateLoan(loan);
+        return loanRepository.save(loan);
+    }
+
+    @Transactional
+    public Optional<Loan> update(int loanId, Loan loan) {
+        return getLoan(loanId).map(existing -> {
+            loan.setLoanId(loanId);
+            if (loan.getLoanDate() == null) {
+                loan.setLoanDate(existing.getLoanDate());
+            }
+            prepareAndValidateLoan(loan);
+            return loanRepository.save(loan);
+        });
+    }
+
+    private void prepareAndValidateLoan(Loan loan) {
         if (loan.getReaderId() == null || readerRepository.getReader(loan.getReaderId()).isEmpty()) {
             throw new IllegalArgumentException("El lector con ID '" + loan.getReaderId() + "' no existe.");
         }
@@ -64,18 +87,6 @@ public class LoanService {
         if (loan.getStatus() == null || loan.getStatus().isBlank()) {
             loan.setStatus("ACTIVO");
         }
-        return loanRepository.save(loan);
-    }
-
-    @Transactional
-    public Optional<Loan> update(int loanId, Loan loan) {
-        return getLoan(loanId).map(existing -> {
-            loan.setLoanId(loanId);
-            if (loan.getLoanDate() == null) {
-                loan.setLoanDate(existing.getLoanDate());
-            }
-            return save(loan);
-        });
     }
 
     public boolean delete(int loanId) {

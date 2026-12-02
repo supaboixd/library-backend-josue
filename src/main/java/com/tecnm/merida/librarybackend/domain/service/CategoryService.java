@@ -22,6 +22,12 @@ public class CategoryService {
     }
 
     public Category save(Category category) {
+        if (category.getCategoryId() != null) {
+            if (categoryRepository.getCategory(category.getCategoryId()).isPresent()) {
+                throw new IllegalArgumentException("Ya existe una categoría con el ID: " + category.getCategoryId() + ". Usa PUT para actualizarla.");
+            }
+            category.setCategoryId(null);
+        }
         if (category.getActive() == null) {
             category.setActive(true);
         }

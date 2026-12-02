@@ -30,6 +30,12 @@ public class BookService {
     }
 
     public Book save(Book book) {
+        if (book.getBookId() != null) {
+            if (bookRepository.getBook(book.getBookId()).isPresent()) {
+                throw new IllegalArgumentException("Ya existe un libro con el ID: " + book.getBookId() + ". Usa PUT para actualizarlo.");
+            }
+            book.setBookId(null);
+        }
         if (book.getActive() == null) {
             book.setActive(true);
         }

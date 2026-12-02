@@ -25,6 +25,9 @@ public class ReaderService {
         if (reader.getReaderId() == null || reader.getReaderId().isBlank()) {
             throw new IllegalArgumentException("El campo readerId es obligatorio.");
         }
+        if (readerRepository.getReader(reader.getReaderId()).isPresent()) {
+            throw new IllegalArgumentException("Ya existe un lector con el ID: " + reader.getReaderId() + ". Usa PUT para actualizarlo.");
+        }
         return readerRepository.save(reader);
     }
 
